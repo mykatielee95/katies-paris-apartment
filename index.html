@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><link rel="license" href="cat-credits.txt" title="British Shorthair model by Vinish (CC BY 4.0)"><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com"><title>Katie’s Apartment</title>
+<style>
+@font-face{font-family:Diary;src:url(indie.ttf)}*{box-sizing:border-box}body{margin:0;background:#483e34;color:white;font:26px Diary,cursive;overflow:hidden}button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{background:none;border:0;padding:5px 12px;transition:transform .2s}button:hover{transform:scale(1.08)}[hidden]{display:none!important}
+#tour,#shade,#prompt,#markers{position:fixed;inset:0}#tour{overflow:hidden;touch-action:none;cursor:grab}#cube{position:absolute;left:50%;top:50%;transform-style:preserve-3d}#cube img{position:absolute;left:-501px;top:-501px;width:1002px;height:1002px;backface-visibility:hidden;pointer-events:none}
+#shade{pointer-events:none;background:radial-gradient(ellipse at center,transparent 65%,#2e1c100d),linear-gradient(transparent 83%,#2216061a)}
+#prompt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12px 9vh;text-align:center;text-shadow:0 1px 5px #291800,0 1px 12px #362000;font-size:clamp(25px,4vw,37px);pointer-events:none}#prompt button,.mark{text-shadow:inherit;pointer-events:auto}#prompt button{min-width:96px}#prompt button:hover{text-decoration:underline}
+#name{position:fixed;top:27.3%;left:50%;transform:translate(-50%,-50%) rotate(-1deg);text-align:center;color:#fff4d9;font-size:min(6.9vh,9vw);line-height:.95;white-space:nowrap;text-shadow:0 2px 4px #331800,0 1px 12px #341800;pointer-events:none}
+#knock{cursor:pointer;position:fixed;inset:0;width:100%;height:100%;transform:none}#knock span{position:absolute;top:51%;left:50%;transform:translate(-50%,-50%);text-shadow:0 1px 5px #422;font-size:36px}#knock span:after{content:'';display:block;border-top:2px solid white;border-radius:100%;transform:rotate(-5deg)}#knock:hover span{scale:1.05}
+nav{position:fixed;top:16px;left:16px;background:#fff9e9df;color:#372e24;border-radius:16px;display:flex;padding:3px;box-shadow:0 4px 20px #3212}nav button{font-size:clamp(16px,4.5vw,23px);padding:6px 9px}nav button.active{text-decoration:underline;text-underline-offset:4px}
+#markers{pointer-events:none;text-shadow:0 1px 4px #221,0 0 6px #231} .mark{position:absolute;line-height:1;transform-origin:bottom left;min-width:92px;height:90px;padding:0 0 42px 29px;font-size:28px}.mark svg{position:absolute;left:0;bottom:0;filter:drop-shadow(0 1px 2px #211)}.mark:hover{transform:scale(1.15)}
+#paper{position:fixed;top:50%;left:73%;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent 0 49%,#6542 50%,transparent 55%),linear-gradient(90deg,transparent 39px,#d67777aa 40px,transparent 41px),repeating-linear-gradient(#fffbef 0 24px,#aebed6 25px);color:#39312b;width:min(43vw,460px);max-height:89dvh;max-height:round(down, 89dvh, 25px);overflow:hidden;font-size:21px;line-height:25px;box-shadow:0 14px 55px #1d120a55;mask:radial-gradient(circle at 16px 12px,transparent 6px,black 7px) 0 0/100% 25px}
+#noteBody{max-height:inherit;overflow:auto;overscroll-behavior:contain;padding:25px 46px 18px 52px}#paper #closeNote{position:absolute;top:0;right:2px;z-index:1;width:44px;height:44px;padding:0;font:26px/1 system-ui}#paper .gallery button{min-width:0}#paper.big{left:50%;width:min(95vw,610px)}#paper h2{font-size:25px;margin:0 0 25px}#paper a,#paper button{text-align:center;display:block;margin:auto}#paper a{color:#214c73}#paper img{max-width:100%;max-height:24vh;display:block;margin:12px auto 4px}#paper .photo{max-height:64vh}#paper .gallery{display:flex;gap:5px}#paper .gallery button{font-size:16px;padding:0;flex:1}#paper .gallery img{width:100%;height:68px;object-fit:cover}#paper .row{display:flex;align-items:center;justify-content:center}#paper .row button{margin:0}
+#music{position:fixed;top:78px;left:16px;background:#241b16e8;width:200px;border-radius:9px 9px 0 0;font-size:18px;padding-left:10px}#music button{float:right;padding:0 9px;font:24px/32px system-ui}#music iframe{display:block;margin-left:-10px;border:0}#music span{line-height:32px}
+@media(max-width:760px){#paper{width:94vw;left:50%;max-height:78dvh;max-height:round(down, 78dvh, 25px)}nav{left:6px;top:8px}#music{top:60px;left:6px}#name{font-size:9vw}}
+
+#prompt{font-size:clamp(22px,3.3vw,33px);line-height:1.2;padding-bottom:5vh}
+#prompt button{min-height:44px}
+#prompt>div:has(>button){margin-top:clamp(14px,2.7vh,26px);display:flex;flex-flow:row nowrap;justify-content:center;gap:clamp(10px,2vw,28px);white-space:nowrap}
+#paper #noteBody{font-size:19px}
+#glint{position:fixed;pointer-events:none;color:#fffbe0;text-shadow:0 0 7px #f8b04b,0 0 16px white;font:32px serif;transform:translate(-50%,-50%)}
+#glint:after{content:"✦";position:absolute;top:-2px;left:23px;font-size:15px}
+#glint:not([hidden]){animation:twinkle 2.3s ease-in-out infinite}
+@keyframes twinkle{0%,70%,100%{opacity:0;scale:.65}30%{opacity:1;scale:1}}
+@media(max-width:760px){nav button{font-size:clamp(13px,4vw,18px);padding:9px 6px}#paper .gallery button{font-size:13px}#paper #noteBody{padding-right:24px;padding-left:46px}}
+@media(prefers-reduced-motion:reduce){#glint:not([hidden]){animation:none}}
+@media(prefers-reduced-motion:no-preference){
+ #prompt>div{animation:revealLine .33s ease-out backwards}
+ @keyframes revealLine{from{opacity:0;visibility:hidden}1%{visibility:visible}to{opacity:1}}
+}
+#music{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:12px;z-index:2}
+#music #stop{min-width:36px}
+#music:not([hidden])~#prompt{padding-inline:220px}
+@media(max-width:760px) and (orientation:portrait){
+ #music{top:max(58px,env(safe-area-inset-top));left:6px;bottom:auto}
+ #music:not([hidden])~#prompt{padding-inline:12px}
+ #music:not([hidden])~#paper{top:auto;bottom:6px;transform:translateX(-50%);max-height:calc(100dvh - 304px);max-height:round(down, calc(100dvh - 304px), 25px)}
+}
+@media(orientation:landscape) and (max-width:980px){
+ #music:not([hidden])~#prompt{padding:0 10px 5vh 220px}
+ #music:not([hidden])~#paper{left:calc(50% + 105px);width:calc(100% - 240px)}
+}
+#music:has(#fallback){width:fit-content;padding:0 0 0 10px;border-radius:10px}
+#music:has(#fallback) span{display:none}
+#fallback{display:inline-block;font-size:16px;line-height:32px}
+#music:has(#fallback)~#paper{max-height:78dvh;max-height:round(down, 78dvh, 25px)}
+@media (min-width:761px) and (max-width:1050px){
+ #music:not([hidden])~#paper.big{width:calc(100% - 240px);left:calc(50% + 105px)}
+}
+@media(orientation:portrait){#name{top:33.3%}}
+#name{font-size:min(5.7vh,9vw)}
+#prompt[data-placement="welcome"]{justify-content:center;padding-block:0}
+/* Side placements are for the two fixed camera shots only. */
+@media(min-width:800px) and (min-aspect-ratio:4/3){
+ #prompt:is([data-placement="host"],[data-placement="deck"]){
+  inset:auto;transform:translate(-50%,-50%);width:29vw;padding:0!important;
+  font-size:clamp(19px,2.22vw,34px);line-height:1.36;
+  text-shadow:0 1px 3px #302015,0 2px 9px #39240ee6;
+ }
+ #prompt[data-placement="host"]{left:82%;top:55%}
+ #prompt[data-placement="deck"]{left:16%;top:45%;width:25vw;text-wrap:balance}
+ #prompt[data-placement] button{min-width:clamp(68px,7vw,98px)}
+}
+@media(min-width:800px) and (min-aspect-ratio:4/3) and (max-aspect-ratio:8/5){
+ #prompt[data-placement="host"]{left:84%;top:57%;font-size:2.1vw}
+ #prompt[data-placement="deck"]{left:13%;top:36%;font-size:2vw}
+}
+@media(max-aspect-ratio:4/3),(max-width:799px){
+ #prompt[data-placement="host"]{background:linear-gradient(transparent 63%,#24170985 92%);text-shadow:0 2px 3px #251708,0 1px 9px #241606}
+}
+#paper .fitness{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-width:min(100%,31vh);margin:12px auto 13px}
+#paper .fitness button{grid-column:span 2;width:100%;padding:0}
+#paper .fitness button:nth-child(n+4){grid-column:span 3;background:white}
+#paper .fitness img{width:100%;height:auto;max-height:none;margin:0}
+#paper .fitness button:nth-child(n+4) img{aspect-ratio:1.17;object-fit:contain}
+#paper.workout a{margin-top:12px}
+@media(max-width:760px){#paper:is(.workout,.food){max-height:89dvh;max-height:round(down, 89dvh, 25px)}}
+#paper.workout:has(.photo){width:min(94vw,610px);left:50%}
+#paper.workout .photo{max-height:61dvh;object-fit:contain}
+#paper .seoul img{width:100%;margin:0}
+#paper .seoul{width:min(100%,41vh);margin:15px auto;transition:transform .2s}
+#paper .seoul:is(:hover,:focus-visible){transform:scale(1.035)}
+#paper .beli{text-align:center;margin-top:16px}
+#paper .beli a{display:inline;margin:0}
+#paper .beli small{font-size:.78em;white-space:nowrap}
+
+#stories{position:fixed;right:16px;top:16px;padding:9px 14px;border-radius:16px;background:#fff9e9ed;color:#372e24;font-size:23px}
+#paper.stories button{width:100%;text-align:left;padding:0;line-height:25px;min-height:50px}
+#paper.stories button:hover{text-decoration:underline;transform:none}
+#paper .reading img{margin:25px auto}
+.mark{font-size:24px;padding-left:16px;padding-right:0}
+.mark.guided{z-index:1;filter:drop-shadow(0 0 4px #ffc570)}
+@media(prefers-reduced-motion:no-preference){.guided{animation:highlight 1s ease-in-out infinite alternate}@keyframes highlight{to{filter:drop-shadow(0 0 10px #ffc570) brightness(1.3)}}}
+@media(max-width:760px){
+ nav button,#stories{font-size:clamp(13px,3.85vw,18px);padding:8px 1vw;min-height:42px;white-space:nowrap}
+ #stories{top:8px;right:6px;padding:11px 2vw}
+ #step{font-size:20px;padding:6px}
+ .mark{font-size:21px}
+}
+
+#walkHint{position:fixed;left:50%;top:84%;transform:translate(-50%,-50%);width:max-content;max-width:92vw;padding:8px 24px;border-radius:40px;background:#2a1d16b8;color:white;text-align:center;text-wrap:balance;pointer-events:none;font-size:clamp(20px,3vw,34px);line-height:1.25}
+@media(prefers-reduced-motion:no-preference){
+ #walkHint:not([hidden]){animation:hintPulse 2s ease-in-out infinite}
+ @keyframes hintPulse{50%{opacity:.72}}
+}
+@media(orientation:landscape) and (max-width:980px){
+ #walkHint{top:73%;font-size:20px}
+ #music:not([hidden])~#walkHint{left:calc(50% + 104px);max-width:calc(100vw - 240px)}
+}
+
+.mark.pointRight svg{left:auto;right:0;transform:scaleX(-1)}.mark.pointRight{padding-left:0;padding-right:16px}
+#music:has(~#paper.catVisit:not([hidden])){visibility:hidden}
+#music~#paper.catVisit:not([hidden]){width:min(42vw,460px);left:76%;top:50%;bottom:auto;transform:translate(-50%,-50%)}
+#music~#paper.catVisit.onLeft:not([hidden]){left:24%}
+@media(max-width:760px) and (orientation:portrait){
+ #music~#paper.catVisit:not([hidden]),#music~#paper.catVisit.onLeft:not([hidden]){width:94vw;left:50%;top:auto;bottom:6px;transform:translateX(-50%);max-height:42dvh;max-height:round(down,42dvh,25px)}
+ #music~#paper.catVisit.above:not([hidden]){top:6px;bottom:auto}
+}
+.mark.below{padding-top:42px;padding-bottom:0}.mark.below svg{top:0;bottom:auto;scale:1 -1}
+</style>
+<div id="tour"><div id="cube"></div></div><div id="shade"></div>
+<div id="name" hidden>Katie’s Apartment</div><button id="knock"><span>Loading…</span></button>
+<span hidden aria-hidden="true" id="glint">✦</span><div id="markers"></div><nav hidden></nav><button id="stories" hidden></button><button hidden id="step" style="position:fixed;right:18px;bottom:14px;text-shadow:0 1px 4px #241706,0 1px 8px #241706"></button><div id="music" hidden><button aria-label="Close music" id="stop">×</button><span>Pressure FM</span><div id="player"></div></div><div hidden id="walkHint" role="status"></div><section id="prompt"></section><article hidden id="paper"><button id="closeNote" aria-label="Close" onclick="closeNote()">×</button><div id="noteBody"></div></article>
+<script src="notes.js?v=food5"></script><script src="three.min.js"></script><script src="addons.js"></script><script src="model/scene.js"></script><script src="model/data.js"></script><script src="model/surfaces.js"></script><script src="model/fabric.js"></script><script src="interior.js"></script><script src="shorthair.js?v=visit3"></script><script src="belongings.js"></script><script src="engine.js?v=map6"></script><script src="kitchen.js"></script><script src="entrance.js"></script><script src="bicycle.js"></script><script src="navigation.js?v=walk4"></script><script src="tour.js?v=map6"></script></html>

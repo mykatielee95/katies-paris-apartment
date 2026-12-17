@@ -1,0 +1,4 @@
+British Shorthair (Blue grey) by Vinish (vinish.dev)
+https://vinish.dev/free-3d-models/cats
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Converted from GLB to USDZ. Idle, Walk and Sit were baked as static mesh poses.
