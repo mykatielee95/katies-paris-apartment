@@ -102,6 +102,13 @@ function makeShorthair(){
   position.needsUpdate=n.needsUpdate=true;g.computeBoundingSphere()
  }
  root.traverse(o=>{if(o.isMesh){o.userData.item=5;pick.push(o)}})
+ const yarn=group(root)
+ oval(yarn,solid(0xb54436),0,0,0,.049,.049,.049)
+ for(let i=0;i<5;i++){
+  const strand=add(yarn,new T.Mesh(new T.TorusGeometry(.049,.002,6,32),solid(0xf69675)),0,0,0)
+  strand.rotation.set(i*.54,i*.92,0)
+ }
+ yarn.visible=false
  let clock=0,sit=1,stride=0,attention=0,curiosity=0,watch=0
  function legShape(limb,hip,knee,paw,front){
   const g=limb.geometry,pos=g.attributes.position
@@ -125,6 +132,16 @@ function makeShorthair(){
  return function pose(dt){
   clock+=dt
   const blend=dt?1-Math.exp(-dt*(catReading?7:11)):1
+  const phaseTime=playMotion?(performance.now()-playMotion.start)/playMotion.duration:1
+  const pulse=phaseTime<1?sin(PI*phaseTime)**2:0
+  const pet=playMotion?.type==='pet'?pulse:0
+  const chase=playMotion?.type==='play'?pulse:0
+  yarn.visible=chase>0
+  const swing=sin(phaseTime*PI*4)
+  if(yarn.visible){
+   yarn.position.set(.17*swing,.05+.045*Math.abs(swing),.265)
+   yarn.rotation.z=-3*swing;yarn.scale.setScalar(Math.min(1,chase*10))
+  }
   const walking=action==='walk'&&guided!==5&&!choice&&paper.hidden
   sit+=(Number(action==='sit'||action==='perched')-sit)*blend
   stride+=(Number(walking)-stride)*blend
@@ -147,8 +164,12 @@ function makeShorthair(){
   const roll=reduced.matches?0:.245*(Math.floor(curiosity/5.6)%2?-1:1)*cock
   head.rotation.set(T.MathUtils.lerp(-.15-.16*sit, -Math.min(1.12,gaze),watch)+.022*sin(clock*2.3),
    attention+.09*sin(clock*1.8)*(1-watch),T.MathUtils.lerp(.045*sin(clock*1.5),roll,watch),'YXZ')
+  head.rotation.x+=.42*chase-.17*pet
+  head.rotation.z+=.26*pet*sin(phaseTime*PI*3)
+  head.rotation.y+=.55*chase*swing
   for(let i=0;i<2;i++){
    eyes[i].scale.y=1-.97*Math.pow(Math.max(0,cos(clock*1.59+.28*sin(clock*.95))),74)
+   eyes[i].scale.y*=1-.96*Math.min(1,pet*3)
    ears[i].rotation.z=(i?1:-1)*(-.36+.23*Math.pow(Math.max(0,cos(clock*2+i)),32))
   }
   for(const {side,front,limb} of legs){
@@ -156,6 +177,10 @@ function makeShorthair(){
    const x=side*(front?.056:.075),z=front?.133-.033*sit:-.136
    const hip=new V(x,.202+bounce-.05*bend-(front?0:.09*sit),z)
    const paw=new V(x,.031+.047*stride*Math.max(0,sin(phase))+.07*flight,z+.084*stride*cos(phase)+(front?.095:-.105)*flight+(front?.008:.102)*sit)
+   if(front&&chase&&side*swing>=0){
+    const reach=chase*Math.abs(swing)
+    paw.y+=.092*reach;paw.z+=.12*reach;paw.x+=side*.066*reach
+   }
    const joint=new V(x,(hip.y+paw.y)*.5,hip.z+(front?-.02:.049)*(1+bend)+.28*(paw.z-z))
    legShape(limb,hip,joint,paw,front)
   }

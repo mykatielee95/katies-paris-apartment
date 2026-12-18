@@ -1,0 +1,29 @@
+#plans{background:#fff9e9;color:#412e23;text-align:center;box-shadow:0 7px 24px #311b1233}
+#catBubble{position:fixed;visibility:hidden;color:white;text-align:center;text-shadow:0 1px 5px #291800,0 1px 12px #362000;padding:15px 21px 7px;max-width:45vw;font-size:clamp(19px,2vw,26px);line-height:1.2;z-index:3}
+#catBubble.visible{visibility:visible;animation:speak .32s ease-out}
+#catBubble .reply{display:flex;justify-content:center;gap:24px;margin-top:8px}
+#catBubble button{color:inherit;text-shadow:inherit;min-height:42px}
+#catBubble button:hover{text-decoration:underline}
+#plans{width:min(520px,94vw);padding:26px 24px 20px;border:none;border-radius:18px;max-height:90dvh}
+#plans::backdrop{background:#25191080;backdrop-filter:blur(3px)}
+#plans h2{font-size:34px;margin:0}#plans p{font-size:20px;margin:6px 0 20px}
+#plans .dismiss{position:absolute;right:8px;top:8px;font:26px system-ui}
+#plans .tier{display:flex;gap:12px;text-wrap:balance;text-align:left;align-items:center;justify-content:space-between;width:100%;padding:13px 14px;margin:9px 0;border-radius:10px;border:1px solid #bda589;font-size:20px}
+#plans .tier strong{white-space:nowrap;font-size:24px;color:#783527}
+#plans .tier small{font-size:15px}
+#plans .tier:hover,#plans .tier[aria-pressed=true]{background:#f2dfbf;border-color:#894632;transform:none}
+#plans .terms,#payInfo{font:15px/1.45 system-ui;margin:17px 0 0;color:#654632}
+#payInfo button,#payInfo a{background:#76392f;color:#fff8e8;border-radius:20px;padding:10px 18px;display:inline-block}
+#plans img{width:100%}
+@media(max-width:760px) and (orientation:portrait){#catBubble{max-width:93vw;font-size:20px;padding:10px 16px 4px}}
+@media(prefers-reduced-motion:no-preference){@keyframes speak{from{opacity:0;translate:0 5px}}}
+
+#plans .addons{font-size:18px;line-height:1.45;text-wrap:balance;margin:18px auto 0}
+#plans .addons strong{color:#783527}
+@media(max-width:520px){
+ #plans{padding:22px 15px 16px}
+ #plans .tier{font-size:17px;padding:10px}
+ #plans .tier strong{font-size:21px}
+ #plans .addons{font-size:16px}
+ #plans .terms,#payInfo{font-size:13px;margin-top:12px}
+}

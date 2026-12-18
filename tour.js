@@ -40,13 +40,63 @@ new ResizeObserver(()=>{
 }).observe(noteBody)
 let album=7, albumScroll=0
 let visit
-function finishCatVisit(){
- if(!catReading)return
+function focusStory(id){
+ stopWalking();keys.clear();target=yaw;tilt=pitch
+ const panel=paper
+ const focus=new V(...items[id])
+ const point=focus.clone().project(cam)
+ const portrait=innerWidth<=760&&innerHeight>=innerWidth
+ const dx=focus.x-cam.position.x,dz=focus.z-cam.position.z
+ const bearing=Math.atan2(dx,-dz)-yaw
+ const elevation=Math.atan2(cam.position.y-focus.y,Math.hypot(dx,dz))-pitch
+ // Only pan as far as necessary to leave room for the note.
+ const rail=Math.max(.07,Math.min(.28,innerWidth/innerHeight*.16))
+ const margin=Math.atan(rail*Math.tan(cam.fov*Math.PI/360)*cam.aspect)
+ const pan=portrait?Math.atan2(Math.sin(bearing),Math.cos(bearing))*.7:
+  point.x<-.38?-.055:Math.max(.04,Math.atan2(Math.sin(bearing),Math.cos(bearing))+margin)
+ const nod=portrait?elevation+.31:T.MathUtils.clamp(elevation-.035,-.09,.09)
+ visit={id,yaw,pitch,time:0,pan,nod,panel,ready:true}
+ panel.classList.add('itemVisit')
+ panel.style.opacity='0'
+ centerNote()
+}
+// Use the settled view so the paper stays still while the camera eases in.
+function centerNote(){
+ if(!visit?.ready||innerWidth<=760&&innerHeight>=innerWidth)return
+ const {id,yaw,pitch,pan,nod}=visit
+ const lens=cam.clone(false)
+ lens.rotation.set(-pitch-nod,-yaw-pan,0,'YXZ')
+ lens.updateMatrixWorld()
+ const [x,y,z]=id===5?[cat.position.x,cat.position.y+.3,cat.position.z]:items[id]
+ const [w,h,d]=extents[id]
+ const left=paper.classList.contains('onLeft')
+ let edge=0
+ for(const a of [-w,w])for(const b of [-h,h])for(const c of [-d,d]){
+  const p=new V(x+a,y+b,z+c).project(lens)
+  if(p.z<1)edge=Math.max(edge,(1+(left?-p.x:p.x))/2)
+ }
+ const center=Math.min((1+edge)/2,.96-paper.offsetWidth/(2*innerWidth))
+ paper.style.setProperty('--paper-x',(left?1-center:center)*100+'%')
+}
+function frameStory(dt){
+ const v=visit
+ v.time+=dt
+ const u=reduced.matches?1:smooth(v.time/(.62+Math.min(.55,Math.abs(v.pan)*.5)))
+ yaw=target=v.yaw+v.pan*u
+ pitch=tilt=v.pitch+v.nod*u
+ v.panel.style.opacity=String(reduced.matches?1:smooth((u-.28)/.72))
+ dirty=true
+}
+function finishVisit(){
+ if(!visit)return
+ visit.panel?.classList.remove('itemVisit')
+ visit.panel?.style.removeProperty('opacity')
+ if(catReading)endPlay()
  catReading=false
  target=visit.yaw;tilt=visit.pitch
  visit=null
  paper.style.removeProperty('opacity')
- if(action==='sit'||action==='perched')timer=.3
+ if(album===5&&(action==='sit'||action==='perched'))timer=.3
 }
 function frameCat(dt){
  if(action==='up'||action==='down')return
@@ -63,6 +113,7 @@ function frameCat(dt){
   visit.pan=T.MathUtils.clamp(Math.atan2(Math.sin(bearing),Math.cos(bearing))-side*(portrait?0:.24),-.085,.085)
   visit.nod=T.MathUtils.clamp(elevation+vertical*(portrait?.29:0),-.07,.07)
   visit.ready=true
+  centerNote()
  }
  visit.time+=dt
  const u=reduced.matches?0:smooth((visit.time-.08)/.68)
@@ -70,7 +121,7 @@ function frameCat(dt){
  pitch=tilt=visit.pitch+visit.nod*u
  paper.style.opacity=reduced.matches?'1':String(smooth((visit.time-.18)/.44))
 }
-function closeNote(){finishCatVisit();if(photo>=0){note(album);noteBody.scrollTop=albumScroll;return};paper.hidden=true;if(paper.classList.contains("big"))showWalkHint();draw()}
+function closeNote(){if(photo>=0){const old=visit;note(album);visit=old;paper.style.opacity="1";noteBody.scrollTop=albumScroll;return};finishVisit();paper.hidden=true;if(paper.classList.contains("big"))showWalkHint();draw()}
 const photos=['Living room','Dining room','Kitchen','Bedroom'],src=i=>'photos/IMG_'+[2156,2159,2160,2161][i]+'.jpg'
 const workouts=['On the way to a workout','At the studio','Central Park','Kyoto morning run','Rome morning run']
 const workoutSrc=i=>'photos/'+['walk.jpg','studio.jpg','runners.jpg','kyoto.png','rome.png'][i]
@@ -78,11 +129,11 @@ function gallery(i){
  if(photo<0)albumScroll=noteBody.scrollTop
  const titles=album===0?workouts:photos, file=album===0?workoutSrc:src
  photo=(i+titles.length)%titles.length;noteBody.innerHTML='<img class="photo" src="'+file(photo)+'" alt="'+titles[photo]+'"><div class="row"><button aria-label="Previous" onclick="gallery(photo-1)">←</button>'+titles[photo]+'<button aria-label="Next" onclick="gallery(photo+1)">→</button></div>';noteBody.scrollTop=0}
-function note(i){if(choice)return;if(i===6){ask(music.hidden?musicQuestion:'Would you like to stop the music?',()=>music.hidden?play():stopMusic());draw();return}
+function note(i,intro=false){if(choice)return;if(i===6){ask(music.hidden?musicQuestion:'Would you like to stop the music?',()=>music.hidden?play():stopMusic());draw();return}
 readStory(i)
 if(i===5){
  stopWalking();keys.clear();target=yaw;tilt=pitch
- visit={yaw,pitch,time:0,ready:false}
+ visit={id:5,yaw,pitch,time:0,ready:false}
  catReading=true
  paper.style.opacity='0'
 }
@@ -96,9 +147,9 @@ if(i===0||i===1){
   : '<div class="fitness">'+workouts.map((caption,j)=>'<button onclick="gallery('+j+')"><img src="'+workoutSrc(j)+'" alt="'+caption+'"></button>').join('')+'</div>'
  const link='<a href="'+url+'" target="_blank" rel="noopener"><strong>'+label+'</strong></a>'
  noteBody.innerHTML='<h2>'+title+'</h2>'+text.replaceAll('\n','<br>')+media+question+(food?'<div class="beli">'+link+' <small><em>(Mobile only)</em></small></div>':link)
- paper.hidden=false;noteBody.scrollTop=0;draw();return
+ paper.hidden=false;noteBody.scrollTop=0;focusStory(i);draw();return
 }
-paper.className=big?'big':i===5?'catVisit':'';noteBody.innerHTML=(big?title.replaceAll('\n','<br>')+'<div class="gallery">'+photos.map((p,j)=>'<button onclick="gallery('+j+')"><img src="'+src(j)+'">'+p+'</button>').join('')+'</div>':'<h2>'+title+'</h2>'+text.replaceAll('\n','<br>')+(i===4?'<a class="reading" rel="noopener" target="_blank" href="'+url+'">'+pic+'</a>'+question:'')+'<br><br>'+(url?'<a rel="noopener" target="_blank" href="'+url+'">'+(i===3||i===4?'<strong>'+label+'</strong>':label)+ (i===4?'':pic)+'</a>':pic));paper.hidden=false;noteBody.scrollTop=0;draw()}
+paper.className=big?'big':i===5?'catVisit':'';noteBody.innerHTML=(big?title.replaceAll('\n','<br>')+'<div class="gallery">'+photos.map((p,j)=>'<button onclick="gallery('+j+')"><img src="'+src(j)+'">'+p+'</button>').join('')+'</div>':'<h2>'+title+'</h2>'+text.replaceAll('\n','<br>')+(i===4?'<a class="reading" rel="noopener" target="_blank" href="'+url+'">'+pic+'</a>'+question:'')+'<br><br>'+(url?'<a rel="noopener" target="_blank" href="'+url+'">'+(i===3||i===4?'<strong>'+label+'</strong>':label)+ (i===4?'':pic)+'</a>':pic));paper.hidden=false;noteBody.scrollTop=0;if(i===5)catClub();else if(!intro)focusStory(i);draw()}
 function warm(){if(window.YT||$('#api'))return;let s=document.createElement('script');s.id='api';s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('player',{width:200,height:200,videoId:'dmblnzE5qik',playerVars:{origin:location.origin,playsinline:1,controls:1},events:{onReady:e=>{if(!music.hidden)e.target.playVideo()},onStateChange:e=>{
  playing=!music.hidden&&e.data===1
@@ -123,12 +174,12 @@ function entryLens(amount){
  cam.updateProjectionMatrix()
  f=innerHeight/2/Math.tan(cam.fov*Math.PI/360)
 }
-function resize(){dirty=true;gl.setPixelRatio(pixelRatio());cam.aspect=innerWidth/innerHeight;entryLens(room===0?1:0);gl.setSize(innerWidth,innerHeight)}
+function resize(){dirty=true;gl.setPixelRatio(pixelRatio());cam.aspect=innerWidth/innerHeight;entryLens(room===0?1:0);gl.setSize(innerWidth,innerHeight);centerNote()}
 onresize=resize
 function entryYaw(){return cam.aspect<.75?-.95:angles[0]}
 function go(i){
  if(choice||!ready||!destinations.includes(i))return
- finishCatVisit();stopWalking();guided=-1;drag=null;keys.clear();paper.hidden=true;photo=-1;room=i;entryLens(i===0?1:0);nav.hidden=false;opened=1
+ finishVisit();stopWalking();guided=-1;drag=null;keys.clear();paper.hidden=true;photo=-1;room=i;entryLens(i===0?1:0);nav.hidden=false;opened=1
  cam.position.set(pos[i][0],1.61,pos[i][1]);yaw=target=i===0?entryYaw():cam.aspect<.75&&i===1?1.29:angles[i];pitch=tilt=pitches[i]
  if(cam.aspect<1&&i!==0)lookAtItem(i===1?items[1]:i===5?[4.12,1.08,-1.65]:i===2?items[2]:i===6?items[0]:items[6])
  if(!reduced.matches)tour.animate([{opacity:.65},{opacity:1}],{duration:240})
@@ -227,7 +278,7 @@ $('#knock').onclick=async()=>{
    inviting=true;draw()
    await wait(520)
    go(0)
-   ask('Message from the host<br>Would you like to open it?',()=>note(7),showWalkHint,'host');draw()
+   ask('Message from the host<br>Would you like to open it?',()=>note(7,true),showWalkHint,'host');draw()
   }
   ask(musicQuestion,()=>toLetter(true),()=>toLetter(false),'deck')
  },async()=>{await tween(420,u=>cam.position.z=.79+.72*smooth(u));phase=0;$('#name').hidden=$('#knock').hidden=false},"welcome")
@@ -245,7 +296,7 @@ tour.onpointermove=e=>{
  tilt=Math.max(-1.2,Math.min(1.35,drag[3]+(drag[1]-e.clientY)/f))
 }
 tour.onpointercancel=e=>{if(e.isPrimary)drag=null}
-onkeydown=e=>{let k=e.key.toLowerCase();if(choice){if(['enter','escape','y','n'].includes(k)){e.preventDefault();choice(k==='enter'||k==='y');draw()}return}
+onkeydown=e=>{if(plans.open)return;let k=e.key.toLowerCase();if(choice){if(['enter','escape','y','n'].includes(k)){e.preventDefault();choice(k==='enter'||k==='y');draw()}return}
 if(!paper.hidden){if(k==='escape')closeNote();else if(photo>=0&&k.startsWith('arrow'))gallery(photo+(k==='arrowleft'?-1:1));return}
  if(room<0)return
  if(k==='escape')stopMusic()
@@ -259,6 +310,7 @@ tour.onpointerup=e=>{
  if(!e.isPrimary||!drag)return
  let tap=!drag[4]&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<7;drag=null
  if(!tap||choice||room<0)return
+ if(catReading&&petAt(e))return
  if(!paper.hidden)return closeNote()
  stopWalking()
  ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam);ray.far=12
@@ -329,7 +381,8 @@ function tick(t){
  groups.arm.rotation.y+=(-Math.PI/2-(spinning?.78:0)-groups.arm.rotation.y)*dt*7
  groups.led.visible=spinning
  updateCat(dt)
- if(catReading)frameCat(dt)
+ if(catReading){frameCat(dt);positionBubble()}
+ else if(visit)frameStory(dt)
  const view=[cam.position.x,cam.position.y,cam.position.z,yaw,pitch,opened,cat.position.x,cat.position.z,cat.position.y,cat.rotation.y,cat.scale.y,playing,groups.arm.rotation.y].map(v=>Math.round(v*100000)).join()
  const changed=(inviting&&!reduced.matches)||updateSoup(t/1000)||view!==previousView||spinning||groups.hand.visible
  settling=!changed
@@ -354,6 +407,11 @@ async function begin(){
  await environment
  tour.replaceChildren(gl.domElement);resize();cam.position.set(.047,1.61,1.51);tilt=pitch=.2;draw()
  gl.render(scene,cam);ready=true;$('#name').hidden=false;$('#knock span').textContent='Knock';requestAnimationFrame(tick)
+ if(new URLSearchParams(location.search).has('cat')){
+  history.replaceState(null,'',location.pathname)
+  $('#name').hidden=$('#knock').hidden=true
+  go(6);guide(5);note(5)
+ }
  warm()
 }
 begin().catch(e=>{$('#knock span').textContent='Please reload';console.error(e)})

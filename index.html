@@ -110,15 +110,19 @@ nav{position:fixed;top:16px;left:16px;background:#fff9e9df;color:#372e24;border-
 
 .mark.pointRight svg{left:auto;right:0;transform:scaleX(-1)}.mark.pointRight{padding-left:0;padding-right:16px}
 #music:has(~#paper.catVisit:not([hidden])){visibility:hidden}
-#music~#paper.catVisit:not([hidden]){width:min(42vw,460px);left:76%;top:50%;bottom:auto;transform:translate(-50%,-50%)}
-#music~#paper.catVisit.onLeft:not([hidden]){left:24%}
+#music~#paper.catVisit:not([hidden]){width:min(42vw,460px);left:var(--paper-x,76%);top:50%;bottom:auto;transform:translate(-50%,-50%)}
+#music~#paper.catVisit.onLeft:not([hidden]){left:var(--paper-x,24%)}
 @media(max-width:760px) and (orientation:portrait){
  #music~#paper.catVisit:not([hidden]),#music~#paper.catVisit.onLeft:not([hidden]){width:94vw;left:50%;top:auto;bottom:6px;transform:translateX(-50%);max-height:42dvh;max-height:round(down,42dvh,25px)}
  #music~#paper.catVisit.above:not([hidden]){top:6px;bottom:auto}
 }
 .mark.below{padding-top:42px;padding-bottom:0}.mark.below svg{top:0;bottom:auto;scale:1 -1}
-</style>
+#music~#paper.itemVisit:not([hidden]){left:var(--paper-x,68%);right:auto;top:50%;bottom:auto;width:min(41vw,460px);transform:translate(-50%,-50%);max-height:round(down,88dvh,25px)}
+@media(max-width:760px) and (orientation:portrait){
+ #music~#paper.itemVisit:not([hidden]){left:3vw;top:auto;bottom:6px;width:94vw;transform:none;max-height:round(down,49dvh,25px)}
+}
+</style><link rel="stylesheet" href="club.css?v=fangs">
 <div id="tour"><div id="cube"></div></div><div id="shade"></div>
 <div id="name" hidden>Katie’s Apartment</div><button id="knock"><span>Loading…</span></button>
 <span hidden aria-hidden="true" id="glint">✦</span><div id="markers"></div><nav hidden></nav><button id="stories" hidden></button><button hidden id="step" style="position:fixed;right:18px;bottom:14px;text-shadow:0 1px 4px #241706,0 1px 8px #241706"></button><div id="music" hidden><button aria-label="Close music" id="stop">×</button><span>Pressure FM</span><div id="player"></div></div><div hidden id="walkHint" role="status"></div><section id="prompt"></section><article hidden id="paper"><button id="closeNote" aria-label="Close" onclick="closeNote()">×</button><div id="noteBody"></div></article>
-<script src="notes.js?v=food5"></script><script src="three.min.js"></script><script src="addons.js"></script><script src="model/scene.js"></script><script src="model/data.js"></script><script src="model/surfaces.js"></script><script src="model/fabric.js"></script><script src="interior.js"></script><script src="shorthair.js?v=visit3"></script><script src="belongings.js"></script><script src="engine.js?v=map6"></script><script src="kitchen.js"></script><script src="entrance.js"></script><script src="bicycle.js"></script><script src="navigation.js?v=walk4"></script><script src="tour.js?v=map6"></script></html>
+<script src="notes.js?v=food5"></script><script src="three.min.js"></script><script src="addons.js"></script><script src="model/scene.js"></script><script src="model/data.js"></script><script src="model/surfaces.js"></script><script src="model/fabric.js"></script><script src="interior.js"></script><script src="shorthair.js?v=story7"></script><script src="belongings.js"></script><script src="engine.js?v=map6"></script><script src="kitchen.js"></script><script src="entrance.js"></script><script src="bicycle.js"></script><script src="navigation.js?v=walk4"></script><script src="club.js?v=fangs"></script><script src="tour.js?v=plain"></script></html>
